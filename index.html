@@ -337,17 +337,28 @@ input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #FF5C
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6200}}'>
 class Component extends DCLogic {
+getCarouselIndex(key, total) {
+const value = Number((this.state || {})[key] || 0);
+return Math.min(Math.max(Number.isFinite(value) ? value : 0, 0), total - 1);
+}
+moveCarousel(key, total, direction) {
+const current = this.getCarouselIndex(key, total);
+this.setState({ [key]: (current + direction + total) % total });
+}
+renderCarousel(key, total) {
+const index = this.getCarouselIndex(key, total);
+return {
+[key + 'Track']: 'display:flex;width:100%;will-change:transform;transition:transform .35s ease;transform:translate3d(-' + (index * 100) + '%,0,0)',
+[key + 'Count']: (index + 1) + ' / ' + total,
+[key + 'Prev']: () => this.moveCarousel(key, total, -1),
+[key + 'Next']: () => this.moveCarousel(key, total, 1)
+};
+}
 renderVals() {
-const s=this.state||{};
-const mk=(p,n)=>{
-const i=Math.min(Math.max(s[p]||0,0),n-1);
-const o={};
-o[p+'Track']='display:flex;width:100%;transition:transform .35s ease;transform:translateX(-'+(i*100)+'%)';
-o[p+'Count']=(i+1)+' / '+n;
-o[p+'Prev']=()=>this.setState({[p]:(i+n-1)%n});
-o[p+'Next']=()=>this.setState({[p]:(i+1)%n});
-return o;};
-return Object.assign({},mk('cas',4),mk('rev',4));
+return {
+...this.renderCarousel('cas', 4),
+...this.renderCarousel('rev', 4)
+};
 }
 }
 </script>
